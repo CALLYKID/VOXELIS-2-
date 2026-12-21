@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://c24rfndrofmlw"]
 
+[ext_resource type="Texture2D" uid="uid://c5irlqea6hwj8" path="res://models/Block_Stone_Atlas.png" id="1_6nsvg"]
 [ext_resource type="Texture2D" uid="uid://b7jd7t8cgxt2w" path="res://models/Bricks_Dark_Blocks_PixelArt.png" id="1_mpxed"]
 [ext_resource type="Texture2D" uid="uid://cdoc33h1av0sy" path="res://models/Block_Square_Blocks_PixelArt.png" id="2_nnip7"]
 [ext_resource type="Texture2D" uid="uid://cskgekgt1lk1s" path="res://models/Bricks_Grey_Blocks_PixelArt.png" id="3_6nsvg"]
@@ -12,6 +13,49 @@
 [ext_resource type="Texture2D" uid="uid://bis2syoovg4dc" path="res://models/Ice_Blocks_PixelArt.png" id="10_yfapm"]
 [ext_resource type="Texture2D" uid="uid://chpoktbq5atj8" path="res://models/Leaves_Blocks_PixelArt.png" id="11_m64mq"]
 [ext_resource type="Texture2D" uid="uid://d1qw05xs2ne3o" path="res://models/Wood_Blocks_PixelArt.png" id="12_nnip7"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p8gv2"]
+resource_name = "Atlas"
+cull_mode = 2
+albedo_texture = ExtResource("1_6nsvg")
+roughness = 0.5
+texture_filter = 2
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_x1xcb"]
+_surfaces = [{
+"aabb": AABB(-0.90239537, -0.9023953, -0.90239537, 1.8047907, 1.8047906, 1.8047907),
+"format": 34359742465,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgABAAMAAAAEAAEAAgADAAUAAAACAAUAAQAGAAMAAQAEAAYABQADAAYABAAAAAcAAAAFAAcABAAHAAYABQAGAAcA"),
+"name": "Atlas",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("YgNnP2EDZ79gA2e/YgNnv2EDZ79gA2c/YANnP2EDZ79iA2c/YgNnv2EDZz9gA2c/YANnv2EDZ79iA2e/YANnP2EDZz9iA2c/YANnv2EDZz9iA2e/YgNnP2EDZz9gA2e/")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ahugj"]
+resource_name = "Block_Stone_Cube_506"
+_surfaces = [{
+"aabb": AABB(-0.90239537, -0.9023953, -0.90239537, 1.8047907, 1.8047906, 1.8047907),
+"attribute_data": PackedByteArray("4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+4OVYPFiMMD7g5Vg8WIwwPuDlWDxYjDA+"),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUA"),
+"material": SubResource("StandardMaterial3D_p8gv2"),
+"name": "Atlas",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("YgNnP2EDZ79gA2e/YgNnv2EDZ79gA2c/YANnP2EDZ79iA2c/YANnv2EDZ79iA2e/YANnP2EDZz9iA2c/YANnv2EDZz9iA2e/YgNnP2EDZz9gA2e/YgNnv2EDZz9gA2c/YgNnv2EDZ79gA2c/YANnv2EDZz9iA2e/YgNnv2EDZz9gA2c/YANnv2EDZ79iA2e/YANnP2EDZ79iA2c/YgNnv2EDZz9gA2c/YANnP2EDZz9iA2c/YgNnv2EDZ79gA2c/YgNnP2EDZ79gA2e/YANnP2EDZz9iA2c/YgNnP2EDZz9gA2e/YANnP2EDZ79iA2c/YANnv2EDZ79iA2e/YgNnP2EDZz9gA2e/YANnv2EDZz9iA2e/YgNnP2EDZ79gA2e//38AAP///7//fwAA////v/9/AAD///+//38AAP///7//f///////v/9///////+//3///////7//f///////vwAA/3////+/AAD/f////78AAP9/////vwAA/3////+//3//f////z//f/9/////P/9//3////8//3//f////z/+//9/////P/7//3////8//v//f////z/+//9/////P/////////+//////////7//////////v/////////+/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_x1xcb")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jmpqu"]
+size = Vector3(2, 2, 2)
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_03jfd"]
 
@@ -55,9 +99,6 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_cxyqu")
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_jmpqu"]
-size = Vector3(2, 2, 2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mkyrj"]
 resource_name = "Blocks_Pixelart"
@@ -528,6 +569,16 @@ blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_sxr8v")
 
 [node name="Blocks" type="Node3D" unique_id=760631527]
+
+[node name="Stone" type="MeshInstance3D" parent="." unique_id=1789780924]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 22.30256, 0, 0)
+mesh = SubResource("ArrayMesh_ahugj")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Stone" unique_id=2114336307]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone/StaticBody3D" unique_id=1724193275]
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, 0, 0, 0)
+shape = SubResource("BoxShape3D_jmpqu")
 
 [node name="Block_Blank" type="MeshInstance3D" parent="." unique_id=1757368211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)

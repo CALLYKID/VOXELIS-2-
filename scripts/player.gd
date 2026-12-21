@@ -13,6 +13,12 @@ var selected = 9
 @onready var ray_cast_3d: RayCast3D = $Camera3D/RayCast3D
 @onready var hotbar: ItemList = $Hotbar
 
+@export var crack_overlay: MeshInstance3D
+@export var crack_textures: Array[Texture2D] = []
+
+var break_progress := 0.0
+var breaking_cell := Vector3i(999999, 999999, 999999)
+
 
 func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -46,11 +52,31 @@ func _physics_process(delta):
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 		velocity.z = move_toward(velocity.z, 0, SPEED)
 
-	if Input.is_action_just_pressed("left_click"):
-		if ray_cast_3d.is_colliding():
-			if ray_cast_3d.get_collider().has_method("destroy_block"):
-				ray_cast_3d.get_collider().destroy_block(ray_cast_3d.get_collision_point() -
-											ray_cast_3d.get_collision_normal())
+	if Input.is_action_pressed("left_click") and ray_cast_3d.is_colliding():
+		var collider := ray_cast_3d.get_collider()
+		if collider is GridMap:
+			var hit_pos := ray_cast_3d.get_collision_point() - ray_cast_3d.get_collision_normal() * 0.1
+			var cell: Vector3i = collider.local_to_map(collider.to_local(hit_pos))
+			var block_id: int = collider.get_cell_item(cell)
+			if block_id != GridMap.INVALID_CELL_ITEM:
+				if cell != breaking_cell:
+					breaking_cell = cell
+					break_progress = 0.0
+				
+				var break_time := get_block_break_time(block_id)
+				break_progress += delta / break_time
+				update_crack_visual(collider, cell, break_progress)
+				
+				if break_progress >= 1.0:
+					collider.destroy_block(hit_pos)
+					reset_breaking()
+			else:
+				reset_breaking()
+		else:
+			reset_breaking()
+	else:
+		reset_breaking()
+
 	
 	
 	if Input.is_action_just_pressed("v"):
@@ -71,28 +97,37 @@ func _physics_process(delta):
 	if Input.is_action_just_pressed("four"):
 		selected = 7
 		hotbar.select(3)
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
+		
+		
 	move_and_slide()
 	
+func get_block_break_time(block_id: int) -> float:
+	match block_id:
+		9, 8, 11:
+			return 0.45
+		12, 13, 4, 5:
+			return 0.9
+		10:
+			return 0.6
+		7:
+			return 2.2
+		_:
+			return 1.3
+
+
+func update_crack_visual(grid: GridMap, cell: Vector3i, progress: float) -> void:
+	if not crack_overlay or crack_textures.is_empty():
+		return
+	crack_overlay.visible = true
+	crack_overlay.global_position = grid.to_global(grid.map_to_local(cell))
+	var stage := clampi(int(progress * crack_textures.size()), 0, crack_textures.size() - 1)
+	var mat := crack_overlay.material_override as StandardMaterial3D
+	if mat:
+		mat.albedo_texture = crack_textures[stage] 
+
+
+func reset_breaking() -> void:
+	break_progress = 0.0
+	breaking_cell = Vector3i(999999, 999999, 999999)
+	if crack_overlay:
+			crack_overlay.visible = false
