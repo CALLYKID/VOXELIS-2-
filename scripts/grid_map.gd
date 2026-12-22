@@ -1,6 +1,8 @@
 extends GridMap
 
 const BREAK_PARTCILES := preload("res://scenes/particles.tscn")
+const ZOMBIE_SCENE := preload("res://scenes/zombie.tscn")
+
 
 @export var player: Node3D
 @export var chunk_size := 16
@@ -20,13 +22,22 @@ const BREAK_PARTCILES := preload("res://scenes/particles.tscn")
 @export var block_planks := 4
 @export var snap_player_to_ground := true
 
+@onready var block_sfx: AudioStreamPlayer = $BlockSFX
+
+@export_group("Block Sounds")
+@export var sfx_grass: AudioStream
+@export var sfx_wood: AudioStream
+@export var sfx_stone: AudioStream
+@export var sfx_ice: AudioStream
+
+
 var height_noise := FastNoiseLite.new()
 
 var loaded_chunks := {}
 var modified_blocks := {}
 var chunk_queue: Array[Vector2i] = []
 var last_player_chunk := Vector2i(999999, 999999)
-
+var mob_spawn_timer := 2.0
 var gen_cooldown := 0
 
 func _ready() -> void:
@@ -56,9 +67,14 @@ func _ready() -> void:
 		
 		queue_surrounding_chunks(spawn_chunk)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not player:
 		return
+	
+	mob_spawn_timer -= delta
+	if mob_spawn_timer <= 0.0:
+		mob_spawn_timer = 5.0
+		try_spawn_mob()
 	
 	if gen_cooldown > 0:
 		gen_cooldown -= 1
@@ -79,10 +95,39 @@ func destroy_block(world_coordinate: Vector3) -> void:
 	var old_id := get_cell_item(map_coordinate)
 	
 	if old_id != INVALID_CELL_ITEM:
+		play_block_sound(old_id, 1.0)
 		spawn_break_particles(to_global(map_to_local(map_coordinate)), old_id)
 	
 	modified_blocks[map_coordinate] = INVALID_CELL_ITEM
 	set_cell_item(map_coordinate, INVALID_CELL_ITEM)
+
+func hit_block(block_id: int)-> void:
+	play_block_sound(block_id, 0.8)
+
+func play_block_sound(block_id: int, base_pitch: float) -> void:
+	if not block_sfx:
+		return
+	match block_id:
+		9,8,11:
+			block_sfx.stream = sfx_grass
+		12,13,4:
+			block_sfx.stream = sfx_wood
+		10,7:
+			block_sfx.stream = sfx_ice
+		_:
+			block_sfx.stream = sfx_stone
+	if block_sfx.stream:
+		block_sfx.pitch_scale = base_pitch * randf_range(0.9, 1.1)
+		block_sfx.play()
+
+
+
+
+
+
+
+
+
 
 func spawn_break_particles(spawn_pos: Vector3, block_id: int) -> void:
 	var p := BREAK_PARTCILES.instantiate()
@@ -120,6 +165,7 @@ func place_block(world_coordinate: Vector3, block_index: int) -> void:
 	var map_coordinate := local_to_map(to_local(world_coordinate))
 	modified_blocks[map_coordinate] = block_index
 	set_cell_item(map_coordinate, block_index)
+	play_block_sound(block_index, 0.8)
 
 func get_chunk_coord(world_pos: Vector3) -> Vector2i:
 	var cell := local_to_map(to_local(world_pos))
@@ -254,3 +300,27 @@ func spawn_tree(base_pos: Vector3i) -> void:
 		var p: Vector3i = base_pos + offset
 		if get_cell_item(p) == INVALID_CELL_ITEM:
 			set_cell_item(p, block_leaves)
+
+
+
+
+func try_spawn_mob() -> void:
+	if not player or get_tree().get_nodes_in_group("mobs").size() >= 5:
+		return
+	for attempt in range(10):
+		var angle := randf() * TAU
+		var dist := randf_range(12.0, 26.0)
+		var world_x := player.global_position.x + cos(angle) * dist
+		var world_z := player.global_position.z + sin(angle) * dist
+		var cell := local_to_map(to_local(Vector3(world_x, 0.0, world_z)))
+		var ground_y := get_terrain_height(cell.x, cell.z)
+		if ground_y <= sea_level:
+			continue
+		if get_cell_item(Vector3i(cell.x, ground_y - 1, cell.z)) == INVALID_CELL_ITEM:
+			continue
+		var spawn_world := to_global(map_to_local(Vector3i(cell.x, ground_y + 2, cell.z)))
+		var mob := ZOMBIE_SCENE.instantiate()
+		mob.add_to_group("mobs")
+		get_parent().add_child(mob)
+		mob.global_position = spawn_world
+		return

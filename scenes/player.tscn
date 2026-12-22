@@ -17,7 +17,27 @@ height = 3.6
 [sub_resource type="LabelSettings" id="LabelSettings_jmpqu"]
 font_size = 35
 
-[node name="Player" type="CharacterBody3D" unique_id=142113764]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jmpqu"]
+bg_color = Color(0.6, 0.6, 0.6, 0.39215687)
+corner_radius_top_left = 80
+corner_radius_top_right = 80
+corner_radius_bottom_right = 80
+corner_radius_bottom_left = 80
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nayfy"]
+bg_color = Color(0.6, 0.6, 0.6, 0.39215687)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jmpqu"]
+size = Vector2(100, 80)
+
+[sub_resource type="LabelSettings" id="LabelSettings_aqf4a"]
+font_size = 30
+
+[node name="Player" type="CharacterBody3D" unique_id=142113764 groups=["player"]]
 script = ExtResource("1_3vyb7")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1411851725]
@@ -74,3 +94,104 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Level Saved to Device!"
 label_settings = SubResource("LabelSettings_jmpqu")
+
+[node name="MobileUI" type="CanvasLayer" parent="." unique_id=1208770341]
+
+[node name="JoystickBase" type="Panel" parent="MobileUI" unique_id=1387890252]
+custom_minimum_size = Vector2(160, 160)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1235.0
+offset_top = -204.0
+offset_right = -1075.0
+offset_bottom = -44.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_jmpqu")
+
+[node name="Knob" type="Panel" parent="MobileUI/JoystickBase" unique_id=1131561125]
+layout_mode = 0
+offset_left = 41.0
+offset_top = 41.0
+offset_right = 121.0
+offset_bottom = 121.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_nayfy")
+
+[node name="JumpBtn" type="TouchScreenButton" parent="MobileUI" unique_id=27587907]
+position = Vector2(1182, 629)
+shape = SubResource("RectangleShape2D_jmpqu")
+action = "jump"
+
+[node name="Label" type="Label" parent="MobileUI/JumpBtn" unique_id=53944180]
+z_index = 7
+offset_left = -38.0
+offset_top = -23.0
+offset_right = 39.0
+offset_bottom = 19.0
+text = "JUMP"
+label_settings = SubResource("LabelSettings_aqf4a")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ColorRect" type="ColorRect" parent="MobileUI/JumpBtn" unique_id=901420922]
+z_index = -5
+offset_left = -49.0
+offset_top = -41.0
+offset_right = 51.0
+offset_bottom = 39.0
+color = Color(0.3647059, 0.52156866, 0.21176471, 0.5411765)
+
+[node name="BreakBtn" type="TouchScreenButton" parent="MobileUI" unique_id=702748869]
+position = Vector2(1182, 529)
+shape = SubResource("RectangleShape2D_jmpqu")
+
+[node name="Label" type="Label" parent="MobileUI/BreakBtn" unique_id=1603255552]
+z_index = 4
+offset_left = -47.0
+offset_top = -24.0
+offset_right = 48.0
+offset_bottom = 18.0
+text = "BREAK"
+label_settings = SubResource("LabelSettings_aqf4a")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ColorRect" type="ColorRect" parent="MobileUI/BreakBtn" unique_id=1595587687]
+z_index = -5
+offset_left = -49.0
+offset_top = -41.0
+offset_right = 51.0
+offset_bottom = 39.0
+color = Color(0.3647059, 0.52156866, 0.21176471, 0.5411765)
+
+[node name="PlaceBtn" type="TouchScreenButton" parent="MobileUI" unique_id=1964729712]
+position = Vector2(1182, 429)
+shape = SubResource("RectangleShape2D_jmpqu")
+action = "v"
+
+[node name="Label" type="Label" parent="MobileUI/PlaceBtn" unique_id=1984724019]
+z_index = 6
+offset_left = -47.0
+offset_top = -24.0
+offset_right = 48.0
+offset_bottom = 18.0
+text = "PLACE"
+label_settings = SubResource("LabelSettings_aqf4a")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ColorRect" type="ColorRect" parent="MobileUI/PlaceBtn" unique_id=1688600597]
+z_index = -5
+offset_left = -49.0
+offset_top = -41.0
+offset_right = 51.0
+offset_bottom = 39.0
+color = Color(0.3647059, 0.52156866, 0.21176471, 0.5411765)
+
+[connection signal="item_selected" from="Hotbar" to="." method="_on_hotbar_item_selected"]
+[connection signal="pressed" from="MobileUI/BreakBtn" to="." method="_on_break_btn_pressed"]
+[connection signal="released" from="MobileUI/BreakBtn" to="." method="_on_break_btn_released"]

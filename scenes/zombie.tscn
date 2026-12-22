@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://cfmxscv6ak5b1"]
+
+[ext_resource type="Script" uid="uid://c4sobgwhi5rii" path="res://scripts/zombie.gd" id="1_1vlb3"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_jmpqu"]
+radius = 0.8
+height = 3.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_httt1"]
+albedo_color = Color(0.6392157, 0.5647059, 0.12156863, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xepks"]
+material = SubResource("StandardMaterial3D_httt1")
+size = Vector3(0.48, 1.35, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4gx57"]
+material = SubResource("StandardMaterial3D_httt1")
+size = Vector3(1, 1.35, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ycv6i"]
+material = SubResource("StandardMaterial3D_httt1")
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pjjxt"]
+material = SubResource("StandardMaterial3D_httt1")
+size = Vector3(0.45, 1.25, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7pfmu"]
+material = SubResource("StandardMaterial3D_httt1")
+size = Vector3(0.45, 1.25, 0.45)
+
+[node name="Zombie" type="CharacterBody3D" unique_id=1433394851]
+collision_layer = 2
+script = ExtResource("1_1vlb3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1536422371]
+shape = SubResource("CapsuleShape3D_jmpqu")
+
+[node name="BodyPivot" type="Node3D" parent="." unique_id=127107465]
+
+[node name="LeftLeg" type="MeshInstance3D" parent="BodyPivot" unique_id=1810893842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, -1.12, 0)
+mesh = SubResource("BoxMesh_xepks")
+
+[node name="RightLeg" type="MeshInstance3D" parent="BodyPivot" unique_id=503268986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, -1.12, 0)
+mesh = SubResource("BoxMesh_xepks")
+
+[node name="Torso" type="MeshInstance3D" parent="BodyPivot" unique_id=1033126194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("BoxMesh_4gx57")
+
+[node name="Head" type="MeshInstance3D" parent="BodyPivot" unique_id=1266898510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+mesh = SubResource("BoxMesh_ycv6i")
+
+[node name="LeftArm" type="MeshInstance3D" parent="BodyPivot" unique_id=1542033213]
+transform = Transform3D(1, 0, 0, 0, 0.17364822, 0.9848077, 0, -0.9848077, 0.17364822, -0.73, 0.45, 0.35)
+mesh = SubResource("BoxMesh_pjjxt")
+
+[node name="RightArm" type="MeshInstance3D" parent="BodyPivot" unique_id=55345720]
+transform = Transform3D(1, 0, 0, 0, 0.17364822, 0.9848077, 0, -0.9848077, 0.17364822, 0.73, 0.45, 0.35)
+mesh = SubResource("BoxMesh_7pfmu")
