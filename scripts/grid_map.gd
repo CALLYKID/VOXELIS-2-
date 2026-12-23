@@ -2,7 +2,7 @@ extends GridMap
 
 const BREAK_PARTCILES := preload("res://scenes/particles.tscn")
 const ZOMBIE_SCENE := preload("res://scenes/zombie.tscn")
-
+const SAVE_PATH := "user://terra_save.dat"
 
 @export var player: Node3D
 @export var chunk_size := 16
@@ -54,12 +54,15 @@ func _ready() -> void:
 	await get_tree().process_frame
 	
 	if player:
+		var loaded_from_save := false
+		if Global.load_saved_game:
+			loaded_from_save = load_world()
 		var spawn_chunk := get_chunk_coord(player.global_position)
 		last_player_chunk = spawn_chunk
 		generate_chunk(spawn_chunk)
 		loaded_chunks[spawn_chunk] = true
 		
-		if snap_player_to_ground:
+		if (snap_player_to_ground and not loaded_from_save):
 			var spawn_cell := local_to_map(to_local(player.global_position))
 			var spawn_y := get_terrain_height(spawn_cell.x, spawn_cell.z)
 			var safe_world_pos := to_global(map_to_local(Vector3i(spawn_cell.x, spawn_y + 3, spawn_cell.z)))
@@ -324,3 +327,28 @@ func try_spawn_mob() -> void:
 		get_parent().add_child(mob)
 		mob.global_position = spawn_world
 		return
+
+func save_world() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not file:
+		return
+	var data := {
+		"seed": height_noise.seed,
+		"modified": modified_blocks,
+		"player_pos": player.global_position if player else Vector3(0, 20, 0)
+	}
+	file.store_var(data)
+func load_world() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not file:
+		return false
+	var data = file.get_var()
+	if data is Dictionary:
+		height_noise.seed = data.get("seed", randi())
+		modified_blocks = data.get("modified", {})
+		if player and data.has("player_pos"):
+			player.global_position = data["player_pos"]
+		return true
+	return false

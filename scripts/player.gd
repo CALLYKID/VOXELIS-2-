@@ -12,9 +12,11 @@ var mobile_move := Vector2.ZERO
 var mobile_breaking := false
 var joy_touch_index := -1
 var look_touch_index := -1
+var hurt_cooldown := 0.0
 
 @onready var joy_base: Panel = $MobileUI/JoystickBase
 @onready var joy_knob: Panel = $MobileUI/JoystickBase/Knob
+@onready var save_notification: Label = $SaveNotification
 
 
 @onready var camera_3d: Camera3D = $Camera3D
@@ -23,18 +25,22 @@ var look_touch_index := -1
 
 @export var crack_overlay: MeshInstance3D
 @export var crack_textures: Array[Texture2D] = []
+@onready var health_label: Label = $"../HUD/HealthLabel"
 
 var break_progress := 0.0
 var breaking_cell := Vector3i(999999, 999999, 999999)
+var max_hp := 10.0
+var hp := 10.0
 
 
 func _ready():
 	var is_mobile := DisplayServer.is_touchscreen_available()
-	
 	if not is_mobile:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	if save_notification:
+		save_notification.modulate.a = 0.0
 	hotbar.select(0)
-
+	update_health_ui()
 
 
 func _input(event):
@@ -42,6 +48,12 @@ func _input(event):
 		rotation.y = rotation.y - event.relative.x * sensitivity
 		camera_3d.rotation.x = camera_3d.rotation.x - event.relative.y * sensitivity
 		camera_3d.rotation.x = clamp(camera_3d.rotation.x, deg_to_rad(-70), deg_to_rad(80))
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_K or (event.keycode == KEY_S and event.ctrl_pressed):
+			trigger_quick_save()
+
+
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			if joy_base and joy_base.get_global_rect().grow(20).has_point(event.position) and joy_touch_index == -1:
@@ -66,10 +78,13 @@ func _input(event):
 			camera_3d.rotation.x = clamp(camera_3d.rotation.x - event.relative.y * sensitivity * 1.5, deg_to_rad(-70), deg_to_rad(80))
 
 
+
+ 
 func _physics_process(delta):
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-
+	if hurt_cooldown > 0.0:
+		hurt_cooldown -= delta
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
@@ -194,3 +209,56 @@ func _on_hotbar_item_selected(index: int) -> void:
 		1: selected = 8
 		2: selected = 10
 		3: selected = 7
+
+
+func take_damage(amount: float, from_pos: Vector3) -> void:
+	if hurt_cooldown > 0.0:
+		return
+	hurt_cooldown = 0.5
+	hp = maxf(0.0, hp - amount)
+	update_health_ui()
+	var knock := (global_position - from_pos).normalized()
+	velocity = Vector3(knock.x * 12.0, 7.0, knock.z * 12.0)
+	if hp <= 0.0:
+		respawn_player()
+
+
+func respawn_player() -> void:
+	hp = max_hp
+	update_health_ui()
+	velocity = Vector3.ZERO
+	for mob in get_tree().get_nodes_in_group("mobs"):
+		mob.queue_free()
+	var respawn_pos := Vector3(randf_range(-150.0, 150.0), 40.0, randf_range(-150.0, 150.0))
+	global_position = respawn_pos
+	var grid := get_tree().current_scene.find_child("GridMap", true, false)
+	if grid and grid.has_method("get_terrain_height"):
+		var cell: Vector3i = grid.local_to_map(grid.to_local(respawn_pos))
+		var ground_y: int = grid.get_terrain_height(cell.x, cell.z)
+		var safe_world: Vector3 = grid.to_global(grid.map_to_local(Vector3i(cell.x, ground_y + 3, cell.z)))
+		global_position.y = safe_world.y
+
+
+func update_health_ui() -> void:
+	if health_label:
+		health_label.text = "HP: " + str(snapped(hp, 0.1)) + " / " + str(snapped(max_hp, 0.1))
+
+		
+
+func trigger_quick_save() -> void:
+	var grid := get_tree().current_scene.find_child("GridMap", true, false)
+	if not grid:
+		print("GridMap not found!")
+		return
+	if grid.has_method("save_world"):
+		grid.save_world()
+	if save_notification:
+		save_notification.visible = true
+		save_notification.z_index = 100
+		save_notification.text = "World Saved!"
+		save_notification.modulate.a = 1.0
+		var tw := create_tween()
+		tw.tween_interval(1.0)
+		tw.tween_property(save_notification, "modulate:a", 0.0, 0.5)
+	else:
+		print("SaveNotification label not found!")

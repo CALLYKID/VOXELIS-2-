@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dyyxtfhvfeers"]
 
+[ext_resource type="Script" uid="uid://yvghl7uul1i7" path="res://scenes/day_night.gd" id="1_jhx03"]
 [ext_resource type="Texture2D" uid="uid://cnl4ivb7xe54" path="res://resources/sprite_0.png" id="2_4mrxx"]
 [ext_resource type="MeshLibrary" uid="uid://1yj16i7s44y1" path="res://resources/blocks.tres" id="2_4wyf3"]
 [ext_resource type="PackedScene" uid="uid://bbcvs8xsfhop2" path="res://scenes/player.tscn" id="2_rwgxs"]
@@ -49,7 +50,11 @@ texture_filter = 0
 material = SubResource("StandardMaterial3D_4wyf3")
 size = Vector3(2.02, 2.02, 2.02)
 
-[node name="World" type="Node3D" unique_id=1971413462]
+[node name="World" type="Node3D" unique_id=1971413462 node_paths=PackedStringArray("sun", "world_env")]
+script = ExtResource("1_jhx03")
+sun = NodePath("DirectionalLight3D")
+world_env = NodePath("WorldEnvironment")
+day_length_seconds = 20.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1180667056]
 environment = SubResource("Environment_4wyf3")
@@ -117,6 +122,10 @@ offset_right = 2.0
 offset_bottom = 12.0
 mouse_filter = 2
 color = Color(0.48215425, 0.8950873, 0.2643967, 1)
+
+[node name="HealthLabel" type="Label" parent="HUD" unique_id=1948331662]
+offset_right = 40.0
+offset_bottom = 23.0
 
 [node name="CrackOverlay" type="MeshInstance3D" parent="." unique_id=333198425]
 visible = false

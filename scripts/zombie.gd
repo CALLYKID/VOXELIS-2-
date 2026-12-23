@@ -59,9 +59,19 @@ func _physics_process(delta: float) -> void:
 		if hit_flash_timer <= 0.0:
 			set_body_tint(Color.WHITE)
 
+	var world_root := get_tree().current_scene
+	var night_time := true
+	if world_root and world_root.has_method("is_night"):
+		night_time = world_root.is_night()
+	
+	if hit_flash_timer <= 0.0:
+		set_body_tint(Color(0.75, 1.0, 0.75) if night_time else Color.SANDY_BROWN)
+	
 	var target_dir := Vector3.ZERO
 	var current_speed := move_speed
-	var is_chasing := flat_dist <= detection_range
+	var is_chasing := night_time and flat_dist <= detection_range
+	
+	
 
 	if is_chasing:
 		target_dir = Vector3(to_player.x, 0.0, to_player.z).normalized()
@@ -105,8 +115,10 @@ func _physics_process(delta: float) -> void:
 
 	if attack_cooldown > 0.0:
 		attack_cooldown -= delta
-	elif flat_dist < 3.1 and abs(to_player.y) < 2.6:
+	elif night_time and flat_dist < 3.1 and abs(to_player.y) < 2.6:
 		attack_cooldown = 1.15
+		if player.has_method("take_damage"):
+			player.take_damage(0.2, global_position)
 		attack_swing = 1.0
 		if player.has_method("take_damage"):
 			player.take_damage(2, global_position)
