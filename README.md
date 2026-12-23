@@ -10,7 +10,7 @@ Features Built This Week
 • Infinite Procedural World: Chunk-based terrain streaming with smooth rolling hills, trees, coal & diamond ore veins, and rare brick shrines.
 • Custom Block-Breaking System: Hand-drawn 5-stage crack overlays with block-specific hardness, dynamically tinted break particles, and pitch-varied material SFX.
 • Cross-Platform Controls: Full PC keyboard/mouse support alongside a responsive mobile touch overlay (virtual joystick, swipe camera, tap hotbar, and action buttons).
-• Dynamic Day/Night & Glowing Blocks: Smooth sun rotation, sunset sky transitions, and OmniLight3D illumination when placing Diamond or Ice blocks.
+• Dynamic Day/Night & Glowing Blocks: Smooth sun rotation,  and sunset sky transitions.
 • Day/Night AI Mobs & Save System: Blocky procedural NPCs that stroll peacefully by day and turn hostile at night, complete with player HP, respawn, and quick-save/load persistence.
 •(edit) added music last minute lol
 Controls
