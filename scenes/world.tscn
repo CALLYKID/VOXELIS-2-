@@ -54,7 +54,6 @@ size = Vector3(2.02, 2.02, 2.02)
 script = ExtResource("1_jhx03")
 sun = NodePath("DirectionalLight3D")
 world_env = NodePath("WorldEnvironment")
-day_length_seconds = 20.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1180667056]
 environment = SubResource("Environment_4wyf3")
