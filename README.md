@@ -13,6 +13,8 @@ Features Built This Week
 • Dynamic Day/Night & Glowing Blocks: Smooth sun rotation,  and sunset sky transitions.
 • Day/Night AI Mobs & Save System: Blocky procedural NPCs that stroll peacefully by day and turn hostile at night, complete with player HP, respawn, and quick-save/load persistence.
 •(edit) added music last minute lol
+
+
 Controls
 
 • PC: WASD to move, Space to jump, Hold Left Click to mine, V to place, 1–4 to switch hotbar slots, K / Ctrl+S to quick-save.
