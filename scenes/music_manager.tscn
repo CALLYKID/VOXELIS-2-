@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cd0odcesghmw2"]
+
+[ext_resource type="Script" uid="uid://mxwt4vvc3dmo" path="res://scripts/music_manager.gd" id="1_jd6i5"]
+[ext_resource type="AudioStream" uid="uid://c3kjkv7g4e2j7" path="res://audio/somnambulist 2.mp3" id="2_yodp2"]
+[ext_resource type="AudioStream" uid="uid://2k4073gq6683" path="res://audio/atnightmix.ogg" id="3_xcw26"]
+
+[node name="MusicManager" type="Node3D" unique_id=167998515]
+script = ExtResource("1_jd6i5")
+
+[node name="DayMusic" type="AudioStreamPlayer" parent="." unique_id=762401764]
+stream = ExtResource("2_yodp2")
+volume_db = -10.0
+
+[node name="NightMusic" type="AudioStreamPlayer" parent="." unique_id=45779415]
+stream = ExtResource("3_xcw26")
+volume_db = -60.0
