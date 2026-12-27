@@ -1,7 +1,9 @@
 extends Node3D
+# Little cubes that pop out of broken blocks and fly to you.
+# They're pooled and have no physics, so they cost next to nothing.
 
 const POOL := 32
-const HEAL_EVERY:= 25
+const HEAL_EVERY := 25
 
 var player: CharacterBody3D
 var hud: CanvasLayer
@@ -14,10 +16,11 @@ var _age: Array[float] = []
 var _materials := {}
 var _next := 0
 
-func _ready() ->void:
+
+func _ready() -> void:
 	var cube := BoxMesh.new()
 	cube.size = Vector3.ONE * 0.35
-	for i in POOL: 
+	for i in POOL:
 		var bit := MeshInstance3D.new()
 		bit.mesh = cube
 		bit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -28,10 +31,11 @@ func _ready() ->void:
 		_age.append(0.0)
 
 
-func burst(at: Vector3, color: Color, amount: int) ->void:
+func burst(at: Vector3, color: Color, amount: int) -> void:
 	for i in amount:
 		var k := _next
 		_next = (_next + 1) % POOL
+		# pool wrapped around: still give the point for the one we reuse
 		if _bits[k].visible:
 			_collect()
 		_bits[k].material_override = _material(color)
@@ -39,7 +43,8 @@ func burst(at: Vector3, color: Color, amount: int) ->void:
 		_bits[k].scale = Vector3.ONE
 		_bits[k].visible = true
 		_vel[k] = Vector3(randf_range(-3, 3), randf_range(4, 7), randf_range(-3, 3))
-		_age[k] =0.0
+		_age[k] = 0.0
+
 
 func _process(delta: float) -> void:
 	var target := player.global_position + Vector3(0, 0.6, 0)
@@ -50,13 +55,16 @@ func _process(delta: float) -> void:
 		_age[k] += delta
 		if _age[k] < 0.4:
 			_vel[k].y -= 20.0 * delta
+			bit.position += _vel[k] * delta
 		else:
 			var step := (10.0 + _age[k] * 30.0) * delta
+			bit.position = bit.position.move_toward(target, step)
+			bit.scale = Vector3.ONE * clampf(bit.position.distance_to(target) / 3.0, 0.3, 1.0)
 			if bit.position.distance_to(target) < 0.5 or _age[k] > 4.0:
 				bit.visible = false
 				_collect()
 		bit.rotate_y(delta * 8.0)
-			
+
 
 func _collect() -> void:
 	total += 1
@@ -70,6 +78,7 @@ func _collect() -> void:
 		player.call("update_health_ui")
 		hud.popup("Voxel mending  +1 HP", Color("#9dff9d"))
 		sounds.chime(4)
+
 
 func _material(color: Color) -> StandardMaterial3D:
 	if not _materials.has(color):

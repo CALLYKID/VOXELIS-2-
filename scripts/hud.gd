@@ -74,9 +74,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
 		if _echo_btn.get_global_rect().has_point(event.position):
 			echo_pressed = true
-		elif event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_Q:
-				echo_pressed = true
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_Q:
+			echo_pressed = true
 
 
 func _process(delta: float) -> void:
