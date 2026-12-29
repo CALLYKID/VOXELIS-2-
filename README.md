@@ -18,3 +18,9 @@ Controls
 
 PC: WASD move, Space jump, hold left click to mine, V place, 1–4 switch blocks, K or Ctrl+S save
 Mobile: left joystick to move, swipe right side to look, tap the hotbar, plus JUMP, BREAK and PLACE
+
+Credits
+
+Pixabay for the music 
+Scratch for many SFX
+My paternal Uncle for being my main tutor for the making of this project him coming over for christmas is really the best christmas gift i can ever get ❤️❤️❤️❤️
